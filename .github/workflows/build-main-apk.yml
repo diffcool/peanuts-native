@@ -6,8 +6,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 120
     steps:
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/local/.ghcup /usr/share/swift /usr/local/lib/node_modules /usr/local/share/chromium /opt/hostedtoolcache/CodeQL /usr/local/julia*
+          sudo docker system prune -af || true
+          df -h
+
       - uses: actions/checkout@v4
 
       - name: Install Linux dependencies
@@ -38,7 +45,7 @@ jobs:
         run: |
           cd android/app
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" assembleDebug
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" --stacktrace assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:

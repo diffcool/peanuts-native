@@ -6,14 +6,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - name: Free disk space
         run: |
-          df -h
           sudo rm -rf /usr/local/.ghcup /usr/share/swift /usr/local/lib/node_modules /usr/local/share/chromium /opt/hostedtoolcache/CodeQL /usr/local/julia*
           sudo docker system prune -af || true
-          df -h
 
       - uses: actions/checkout@v4
 
@@ -41,13 +39,23 @@ jobs:
         run: |
           zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/packer"
 
-      - name: Build APK
+      - name: Build official single APK
         run: |
           cd android/app
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" --stacktrace assembleDebug
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" --stacktrace apk
+
+      - name: Sign APK if unsigned
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -1)
+          APK=$(find android/app/out -name "*.apk" | head -1)
+          ls -lh "$APK"
+          if ! "$BUILD_TOOLS/apksigner" verify "$APK" >/dev/null 2>&1; then
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-pass pass:android --key-pass pass:android "$APK"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: peanuts-native-main-apk
-          path: android/app/build/outputs/apk/**/*.apk
+          path: android/app/out/*.apk

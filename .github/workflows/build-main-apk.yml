@@ -43,7 +43,8 @@ jobs:
         run: |
           cd android/app
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" --stacktrace apk
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/packer/stage" -PnxApp=peanuts -PnxGames=010054B01AD92000 -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" --stacktrace apk
+
 
       - name: Sign APK if unsigned
         run: |

@@ -37,5 +37,9 @@ shader_groups	/=romfs
 shader_note	Unicorn Overlord shaders
 
 # PEANUTS: Opt-in display pacing for Android bring-up. Default to Game owned.
+# PEANUTS: Opt-in display pacing for Android bring-up.
+fps_limit	30
+fps_limit_min	20
 fps_limit_max	120
+fps_modes	20,30,40,45,60,90,120
 fps_limit_present	1

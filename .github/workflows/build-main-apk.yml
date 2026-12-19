@@ -58,6 +58,14 @@ jobs:
         run: |
           zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/packer"
 
+      - name: Force Unicorn Overlord Asia FPS modes (real TABs)
+        run: |
+          FILE="dm/games/010054B01AD92000/game.tsv"
+          sed -i '/^fps_/d; /^# PEANUTS: Opt-in display pacing/d' "$FILE"
+          printf '\n# PEANUTS: Opt-in display pacing for Android bring-up.\nfps_limit\t30\nfps_limit_min\t20\nfps_limit_max\t120\nfps_modes\t20,30,40,45,60,90,120\nfps_limit_present\t1\n' >> "$FILE"
+          tail -n 10 "$FILE"
+
+
       - name: Build official single APK (All games)
         run: |
           cd android/app
